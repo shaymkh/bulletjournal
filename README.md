@@ -2,8 +2,9 @@
 
 # bujo — Bullet Journal en Python
 
-Bibliothèque Python qui modélise un Bullet Journal : tâches, événements
-et notes, avec le système de symboles du *rapid logging*.
+Bibliotheque Python qui modelise un Bullet Journal : taches, evenements
+et notes, organises en logs quotidiens et mensuels avec le systeme de
+symboles du *rapid logging*, le formatage texte et la journalisation.
 
 ## Installation
 
@@ -15,18 +16,30 @@ et notes, avec le système de symboles du *rapid logging*.
 
 ## Utilisation
 
+    from datetime import date
+    from bujo.affichage import formater_log_quotidien
+    from bujo.journal import Journal
+    from bujo.journalisation import configurer_journalisation
     from bujo.modeles.tache import Tache
 
-    tache = Tache("Acheter du pain")
-    print(tache)            # • Acheter du pain
-    tache.terminer()
-    print(tache)            # × Acheter du pain
+    configurer_journalisation("logs")
+    journal = Journal(nom="Mon Bullet Journal")
 
-## Tests et qualité du code
+    tache = Tache("Acheter du pain", date_log=date(2026, 12, 3))
+    journal.ajouter(tache)
+
+    log_jour = journal.log_quotidien(date(2026, 12, 3))
+    print(formater_log_quotidien(log_jour))
+
+## Tests et qualite du code
 
     pytest                  # lance les tests
     pytest --cov=bujo       # avec la couverture
     flake8 bujo tests       # style PEP 8 et docstrings
+
+## Documentation
+
+* [Conception du Bullet Journal](docs/conception.md)
 
 ## Licence
 

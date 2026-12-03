@@ -1,14 +1,17 @@
-"""Modele de tache et enumeration de ses etats dans le Bullet Journal."""
+"""Modele representant une tache dans le journal."""
+
+from __future__ import annotations
 
 from datetime import date
 from enum import Enum
 
-from bujo.exceptions import EtatInvalide
+from bujo.exceptions import DateInvalide, EtatInvalide
 from bujo.modeles.entree import Entree
+from bujo.modeles.signifiant import Signifiant
 
 
 class EtatTache(Enum):
-    """Etats possibles d'une tache dans son cycle de vie."""
+    """Etats possibles du cycle de vie d'une tache."""
 
     A_FAIRE = "a_faire"
     TERMINEE = "terminee"
@@ -17,42 +20,18 @@ class EtatTache(Enum):
     ABANDONNEE = "abandonnee"
 
 
-SYMBOLES_TACHE: dict[EtatTache, str] = {
-    EtatTache.A_FAIRE: "•",
-    EtatTache.TERMINEE: "×",
-    EtatTache.MIGREE: ">",
-    EtatTache.PLANIFIEE: "<",
-    EtatTache.ABANDONNEE: "~",
-}
-
-_TRANSITIONS_AUTORISEES: dict[EtatTache, set[EtatTache]] = {
-    EtatTache.A_FAIRE: {
-        EtatTache.TERMINEE,
-        EtatTache.MIGREE,
-        EtatTache.PLANIFIEE,
-        EtatTache.ABANDONNEE,
-    },
-    EtatTache.PLANIFIEE: {
-        EtatTache.MIGREE,
-        EtatTache.ABANDONNEE,
-    },
-    EtatTache.TERMINEE: set(),
-    EtatTache.MIGREE: set(),
-    EtatTache.ABANDONNEE: set(),
-}
-
-
 class Tache(Entree):
-    """Entree representant une tache avec un cycle de vie."""
+    """Entree representant une action a accomplir."""
 
     def __init__(
         self,
         nom: str,
         description: str = "",
         date_log: date | None = None,
+        signifiant: Signifiant | None = None,
     ) -> None:
-        """Initialise une tache a l'etat A_FAIRE."""
-        super().__init__(nom=nom, description=description, date_log=date_log)
+        """Initialise une tache A_FAIRE avec un signifiant optionnel."""
+        super().__init__(nom, description, date_log, signifiant)
         self._etat: EtatTache = EtatTache.A_FAIRE
 
     @property
@@ -60,31 +39,69 @@ class Tache(Entree):
         """Retourne l'etat actuel de la tache."""
         return self._etat
 
-    def _changer_etat(self, nouvel_etat: EtatTache) -> None:
-        """Change l'etat de la tache si la transition est autorisee."""
-        if nouvel_etat not in _TRANSITIONS_AUTORISEES[self._etat]:
+    def _verifier_transition_autorisee(
+        self, cible: EtatTache | None = None
+    ) -> None:
+        """Verifie que le changement d'etat est autorise."""
+        if self._etat in (EtatTache.TERMINEE, EtatTache.ABANDONNEE):
             raise EtatInvalide(
-                f"Transition interdite depuis l'etat {self._etat.name} "
-                f"vers {nouvel_etat.name}."
+                f"Impossible de modifier une tache {self._etat.value}."
             )
-        self._etat = nouvel_etat
+        if self._etat == EtatTache.MIGREE and cible == EtatTache.TERMINEE:
+            raise EtatInvalide(
+                "Impossible de terminer une tache directement apres migration."
+            )
+
+    def _preparer_report(
+        self, nouvelle_date: date, etat_cible: EtatTache
+    ) -> Tache:
+        """Valide l'etat et la date puis cree la nouvelle tache reportee."""
+        if self._etat != EtatTache.A_FAIRE:
+            raise EtatInvalide(
+                "Seule une tache a faire peut etre migree ou planifiee."
+            )
+        if (
+            not isinstance(nouvelle_date, date)
+            or isinstance(nouvelle_date, bool)
+            or nouvelle_date <= self.date_log
+        ):
+            raise DateInvalide(
+                "La nouvelle date doit etre posterieure a la date du log."
+            )
+
+        self._etat = etat_cible
+        return Tache(
+            nom=self.nom,
+            description=self.description,
+            date_log=nouvelle_date,
+            signifiant=self.signifiant,
+        )
 
     def terminer(self) -> None:
         """Marque la tache comme terminee."""
-        self._changer_etat(EtatTache.TERMINEE)
+        self._verifier_transition_autorisee(EtatTache.TERMINEE)
+        self._etat = EtatTache.TERMINEE
 
     def abandonner(self) -> None:
         """Marque la tache comme abandonnee."""
-        self._changer_etat(EtatTache.ABANDONNEE)
+        self._verifier_transition_autorisee(EtatTache.ABANDONNEE)
+        self._etat = EtatTache.ABANDONNEE
 
-    def migrer(self) -> None:
-        """Marque la tache comme migree."""
-        self._changer_etat(EtatTache.MIGREE)
+    def migrer(self, nouveau_jour: date) -> Tache:
+        """Migre la tache vers nouveau_jour et renvoie la nouvelle tache."""
+        return self._preparer_report(nouveau_jour, EtatTache.MIGREE)
 
-    def planifier(self) -> None:
-        """Marque la tache comme planifiee."""
-        self._changer_etat(EtatTache.PLANIFIEE)
+    def planifier(self, jour_futur: date) -> Tache:
+        """Planifie la tache vers jour_futur et renvoie la nouvelle tache."""
+        return self._preparer_report(jour_futur, EtatTache.PLANIFIEE)
 
     def symbole(self) -> str:
-        """Retourne le symbole correspondant a l'etat de la tache."""
-        return SYMBOLES_TACHE[self._etat]
+        """Retourne le symbole visuel associe a l'etat de la tache."""
+        symboles = {
+            EtatTache.A_FAIRE: "•",
+            EtatTache.TERMINEE: "×",
+            EtatTache.MIGREE: ">",
+            EtatTache.PLANIFIEE: "<",
+            EtatTache.ABANDONNEE: "~",
+        }
+        return symboles[self._etat]

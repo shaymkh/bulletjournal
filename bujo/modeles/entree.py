@@ -1,91 +1,76 @@
-"""Classe abstraite de base pour les entrees du Bullet Journal."""
+"""Classe abstraite commune a toutes les entrees du journal."""
 
 from abc import ABC, abstractmethod
 from datetime import date, datetime
-from typing import Any
 from uuid import UUID, uuid4
 
-from bujo.exceptions import DateInvalide, NomVide
+from bujo.exceptions import NomVide
+from bujo.modeles.signifiant import Signifiant
 
 
 class Entree(ABC):
-    """Base commune a toutes les entrees du journal."""
+    """Base commune a une tache, un evenement ou une note."""
 
     def __init__(
         self,
         nom: str,
         description: str = "",
         date_log: date | None = None,
+        signifiant: Signifiant | None = None,
     ) -> None:
-        """Initialise une entree avec un identifiant unique."""
+        """Initialise une entree avec ID unique et signifiant."""
         self._identifiant: UUID = uuid4()
-        self._date_creation: datetime = datetime.now()
         self.nom = nom
-        self._description: str = ""
-        self.description = description
-        self._date_log: date = date.today()
-        self.date_log = date.today() if date_log is None else date_log
+        self.description: str = description
+        self._date_creation: datetime = datetime.now()
+        # Par defaut, une entree est rattachee a la date du jour.
+        self.date_log: date = (
+            date_log if date_log is not None else date.today()
+        )
+        self._signifiant: Signifiant | None = signifiant
 
     @property
     def identifiant(self) -> UUID:
-        """Retourne l'identifiant unique en lecture seule."""
+        """Renvoie l'identifiant unique en lecture seule."""
         return self._identifiant
 
     @property
     def date_creation(self) -> datetime:
-        """Retourne la date et l'heure de creation de l'entree."""
+        """Renvoie la date et l'heure de creation de l'entree."""
         return self._date_creation
 
     @property
     def nom(self) -> str:
-        """Retourne le nom de l'entree."""
+        """Renvoie le nom de l'entree."""
         return self._nom
 
     @nom.setter
     def nom(self, valeur: str) -> None:
-        """Definit le nom apres verification qu'il n'est pas vide."""
-        if not isinstance(valeur, str) or not valeur.strip():
-            raise NomVide(
-                "Le nom d'une entree ne peut pas etre vide."
-            )
-        self._nom = valeur.strip()
+        """Valide et enregistre un nom non vide."""
+        # On retire les espaces autour pour rejeter les chaines vides.
+        if not valeur or not valeur.strip():
+            # Evite les noms vides ou composes uniquement d'espaces.
+            raise NomVide("Le nom d'une entree ne peut pas etre vide.")
+        self._nom = valeur
 
     @property
-    def description(self) -> str:
-        """Retourne la description de l'entree."""
-        return self._description
+    def signifiant(self) -> Signifiant | None:
+        """Renvoie le signifiant associe a l'entree, ou None."""
+        return self._signifiant
 
-    @description.setter
-    def description(self, valeur: str) -> None:
-        """Definit la description de l'entree."""
-        self._description = valeur
-
-    @property
-    def date_log(self) -> date:
-        """Retourne la date du log associe a l'entree."""
-        return self._date_log
-
-    @date_log.setter
-    def date_log(self, valeur: date) -> None:
-        """Definit la date du log apres verification de son type."""
-        if not isinstance(valeur, date) or isinstance(valeur, datetime):
-            raise DateInvalide(
-                "La date du log doit etre une instance de date valide."
-            )
-        self._date_log = valeur
+    @signifiant.setter
+    def signifiant(self, valeur: Signifiant | None) -> None:
+        """Ajoute, modifie ou retire le signifiant de l'entree."""
+        # Permet de passer a None pour retirer un signifiant existant.
+        self._signifiant = valeur
 
     @abstractmethod
     def symbole(self) -> str:
-        """Retourne le symbole de rapid logging associe a l'entree."""
+        """Renvoie le symbole du rapid logging propre a l'entree."""
 
-    def to_dict(self) -> dict[str, Any]:
-        """Serialise les attributs communs de l'entree en dictionnaire."""
-        return {
-            "type": type(self).__name__,
-            "identifiant": str(self.identifiant),
-            "date_creation": self.date_creation.isoformat(),
-            "nom": self.nom,
-            "description": self.description,
-            "date_log": self.date_log.isoformat(),
-            "symbole": self.symbole(),
-        }
+    def __str__(self) -> str:
+        """Formate l'entree avec son signifiant eventuel en debut de chaine."""
+        texte = f"{self.symbole()} {self.nom}"
+        if self._signifiant is not None:
+            return f"{self._signifiant.value} {texte}"
+        return texte

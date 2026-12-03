@@ -1,24 +1,24 @@
-"""Gestion des notes du Bullet Journal."""
-
-from __future__ import annotations
+"""Modele representant une note dans le journal."""
 
 from datetime import date
 
 from bujo.modeles.entree import Entree
+from bujo.modeles.signifiant import Signifiant
 
 
 class Note(Entree):
-    """Represente une note dans le journal."""
+    """Entree libre pour conserver une information ou une idee."""
 
     def __init__(
         self,
         nom: str,
         description: str = "",
         date_log: date | None = None,
+        signifiant: Signifiant | None = None,
     ) -> None:
-        """Initialise une note."""
-        super().__init__(nom=nom, description=description, date_log=date_log)
+        """Initialise une note avec un signifiant optionnel."""
+        super().__init__(nom, description, date_log, signifiant)
 
     def symbole(self) -> str:
-        """Retourne le symbole associe a une note."""
+        """Renvoie le symbole d'une note."""
         return "-"

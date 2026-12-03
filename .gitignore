@@ -11,3 +11,4 @@ dist/
 docs/_build/
 .idea/
 .vscode/
+logs/

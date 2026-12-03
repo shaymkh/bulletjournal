@@ -1,21 +1,9 @@
-MIT License
+Copyright (c) 2026 Renoua Fassi Fehri, Shayma Mokhtari
 
-Copyright (c) 2026 Renoua Fassi Fehri Shayma Mokhtari
+Toute personne qui reçoit un exemplaire de ce programme ainsi que de sa documentation associée (ci-après désignés ensemble comme le « Logiciel ») est autorisée, à titre gracieux et sans limitation, à exploiter ce Logiciel librement. Cela englobe notamment la faculté de l'exécuter, de le reproduire, de le transformer, de l'assembler, de le diffuser, d'en concéder des sous-licences et/ou de le commercialiser, ainsi que d'accorder ces mêmes droits aux tiers auxquels le Logiciel est transmis, sous réserve de respecter les règles ci-après :
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+La présente mention de droit d'auteur ainsi que cet avis d'autorisation doivent figurer dans l'intégralité des reproductions ou des parties significatives du Logiciel.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+CE LOGICIEL EST MIS À DISPOSITION « EN L'ÉTAT », SANS AUCUNE GARANTIE EXPRESSE OU TACITE, Y COMPRIS — MAIS SANS S'Y LIMITER — LES GARANTIES DE QUALITÉ MARCHANDE, D'ADÉQUATION À UN USAGE PARTICULIER ET D'ABSENCE DE CONTREFAÇON. EN AUCUN CAS LES AUTEURS OU TITULAIRES DES DROITS D'AUTEUR NE POURRONT ÊTRE TENUS POUR RESPONSABLES DE TOUTE RÉCLAMATION, DOMMAGE OU AUTRE RESPONSABILITÉ, QU'ELLE DÉCOULE D'UNE ACTION CONTRACTUELLE, DÉLICTUELLE OU AUTRE, LIÉE AU LOGICIEL OU À SON UTILISATION OU À TOUTE AUTRE OPÉRATION S'Y RAPPORTANT.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Note pratique : en pratique open source, la version anglaise originale fait généralement foi sur le plan juridique international, et il est courant de conserver l'en-tête anglais en plus de cette version française si vous publiez votre projet sur une plateforme comme GitHub.

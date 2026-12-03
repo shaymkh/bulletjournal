@@ -1,4 +1,4 @@
-"""Bibliotheque Python de gestion d'un Bullet Journal."""
+"""Point d'entrée du module bujo."""
 
 from bujo.exceptions import (
     DateInvalide,
@@ -9,6 +9,7 @@ from bujo.exceptions import (
 )
 from bujo.journal import Journal
 
+# Permet de contrôler ce qui est exposé lors d'un `from bujo import *`
 __all__ = [
     "DateInvalide",
     "EntreeIntrouvable",

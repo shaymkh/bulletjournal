@@ -1,4 +1,4 @@
-"""Tests unitaires pour Entree et Tache."""
+"""Tests pour Entree et Tache."""
 
 from datetime import date, datetime
 from uuid import UUID
@@ -8,15 +8,16 @@ from bujo.modeles.entree import Entree
 from bujo.modeles.tache import EtatTache, Tache
 
 
-def test_entree_est_abstraite_leve_type_error() -> None:
-    """Verifie qu'on ne peut pas instancier Entree directement."""
+def test_entree_non_instanciable():
+    """Vérifie qu'on ne peut pas créer une Entree directement."""
     with pytest.raises(TypeError):
-        Entree("Entree abstraite")  # type: ignore[abstract]
+        Entree("Entrée abstraite")  # type: ignore[abstract]
 
 
-def test_tache_creation_et_attributs_par_defaut() -> None:
-    """Verifie l'initialisation d'une tache et ses attributs."""
+def test_creation_tache():
+    """Vérifie les valeurs par défaut d'une nouvelle tâche."""
     tache = Tache("Acheter du pain", description="Boulangerie du coin")
+
     assert isinstance(tache.identifiant, UUID)
     assert tache.nom == "Acheter du pain"
     assert tache.description == "Boulangerie du coin"
@@ -25,58 +26,52 @@ def test_tache_creation_et_attributs_par_defaut() -> None:
     assert tache.etat == EtatTache.A_FAIRE
 
 
-def test_deux_taches_meme_nom_ont_identifiants_differents() -> None:
-    """Verifie l'unicite de l'identifiant meme avec un nom identique."""
+def test_identifiants_uniques():
+    """Vérifie que deux tâches avec le même nom ont deux ID différents."""
     tache_1 = Tache("Faire les courses")
     tache_2 = Tache("Faire les courses")
     assert tache_1.identifiant != tache_2.identifiant
 
 
-@pytest.mark.parametrize("nom_invalide", ["", "   ", "\t\n"])
-def test_nom_vide_ou_espaces_leve_erreur(nom_invalide: str) -> None:
-    """Verifie qu'un nom vide ou d'espaces est refuse."""
+def test_tache_nom_vide():
+    """Vérifie qu'un nom vide ou d'espaces lève ValueError."""
+    for mauvais_nom in ["", "   ", "\t\n"]:
+        with pytest.raises(ValueError):
+            Tache(mauvais_nom)
+
+
+def test_terminer_et_abandonner_tache():
+    """Vérifie qu'une tâche à faire peut passer à terminée ou abandonnée."""
+    tache_a_terminer = Tache("Lire le chapitre 1")
+    tache_a_terminer.terminer()
+    assert tache_a_terminer.etat == EtatTache.TERMINEE
+
+    tache_a_abandonner = Tache("Ancienne tâche")
+    tache_a_abandonner.abandonner()
+    assert tache_a_abandonner.etat == EtatTache.ABANDONNEE
+
+
+def test_transitions_interdites_apres_fin():
+    """Vérifie qu'on ne peut plus changer d'état qd terminée ou abandonnée."""
+    tache_abandonnee = Tache("Courses")
+    tache_abandonnee.abandonner()
     with pytest.raises(ValueError):
-        Tache(nom_invalide)
+        tache_abandonnee.terminer()
 
-
-def test_terminer_tache_a_faire() -> None:
-    """Verifie la transition A_FAIRE -> TERMINEE."""
-    tache = Tache("Lire le chapitre 1")
-    tache.terminer()
-    assert tache.etat == EtatTache.TERMINEE
-
-
-def test_abandonner_tache_a_faire() -> None:
-    """Verifie la transition A_FAIRE -> ABANDONNEE."""
-    tache = Tache("Ancienne tache")
-    tache.abandonner()
-    assert tache.etat == EtatTache.ABANDONNEE
-
-
-def test_terminer_tache_abandonnee_leve_erreur() -> None:
-    """Verifie qu'une transition depuis ABANDONNEE est interdite."""
-    tache = Tache("Courses")
-    tache.abandonner()
+    tache_terminee = Tache("Rapport")
+    tache_terminee.terminer()
     with pytest.raises(ValueError):
-        tache.terminer()
+        tache_terminee.abandonner()
 
 
-def test_abandonner_tache_terminee_leve_erreur() -> None:
-    """Verifie qu'une transition depuis TERMINEE est interdite."""
-    tache = Tache("Rapport")
-    tache.terminer()
-    with pytest.raises(ValueError):
-        tache.abandonner()
-
-
-def test_symbole_selon_etat_tache() -> None:
-    """Verifie le symbole retourne pour chaque etat de Tache."""
-    tache = Tache("Verifier les mails")
+def test_symboles_tache():
+    """Vérifie le symbole affiché selon l'état de la tâche."""
+    tache = Tache("Vérifier les mails")
     assert tache.symbole() == "•"
 
     tache.terminer()
     assert tache.symbole() == "×"
 
-    autre_tache = Tache("Tache abandonnee")
-    autre_tache.abandonner()
-    assert autre_tache.symbole() == "~"
+    autre = Tache("Tâche abandonnée")
+    autre.abandonner()
+    assert autre.symbole() == "~"

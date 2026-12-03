@@ -1,5 +1,5 @@
-pytest
-pytest-cov
-flake8
-flake8-docstrings
-sphinx
+pytest          # Lance les tests unitaires et d'intégration automatiquement
+pytest-cov      # Mesure la couverture de code (quel pourcentage du code est exécuté par les tests)
+flake8          # Vérifie la qualité du code et le respect de la norme PEP 8 (style, erreurs de syntaxe, variables inutilisées)
+flake8-docstrings # Ajoute à flake8 la vérification des docstrings (présence et format selon PEP 257)
+sphinx          # Génère la documentation du projet (HTML, PDF, etc.) à partir des fichiers .rst/.md et des docstrings

@@ -1,21 +1,21 @@
-"""Gestion des erreurs du Bullet Journal."""
+"""Exceptions personnalisees du Bullet Journal."""
 
 
 class ErreurBulletJournal(Exception):
-    """Erreur generale du journal."""
+    """Classe de base pour les erreurs liees au journal."""
 
 
 class NomVide(ErreurBulletJournal, ValueError):
-    """Le nom est vide."""
+    """Levee quand le nom est vide ou ne contient que des espaces."""
 
 
 class EntreeIntrouvable(ErreurBulletJournal, LookupError):
-    """L'entree n'existe pas."""
+    """Levee quand l'identifiant demande n'existe pas."""
 
 
 class DateInvalide(ErreurBulletJournal, ValueError):
-    """La date ou l'heure est incorrecte."""
+    """Levee quand une date ou une heure est invalide."""
 
 
 class EtatInvalide(ErreurBulletJournal, ValueError):
-    """L'etat est incorrect."""
+    """Levee quand on tente un changement d'etat non autorise."""
