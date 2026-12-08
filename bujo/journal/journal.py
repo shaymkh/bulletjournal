@@ -178,20 +178,20 @@ class Journal:
             entree for entree in toutes if isinstance(entree, type_entree)
         ]
 
-    def daily_log(self, jour: date) -> list[Entree]:
+    def entrees_quotidiennes(self, jour: date) -> list[Entree]:
         """Retourne les entrees d'un jour precis."""
         if jour not in self._logs_quotidiens:
             return []
         return self._logs_quotidiens[jour].entrees
 
-    def monthly_log(self, annee: int, mois: int) -> list[Entree]:
+    def entrees_mensuelles(self, annee: int, mois: int) -> list[Entree]:
         """Retourne les entrees d'un mois et d'une annee donnes."""
         cle = (annee, mois)
         if cle not in self._logs_mensuels:
             return []
         return self._logs_mensuels[cle].entrees
 
-    def future_log(self, depuis: date | None = None) -> list[Entree]:
+    def log_futur(self, depuis: date | None = None) -> list[Entree]:
         """Retourne les entrees prevues apres une date donnee."""
         date_reference = date.today() if depuis is None else depuis
         return [
@@ -200,7 +200,7 @@ class Journal:
             if entree.date_log > date_reference
         ]
 
-    def to_dict(self) -> dict:
+    def vers_dictionnaire(self) -> dict:
         """Transforme le journal en dictionnaire simple pour le JSON."""
         entrees_liste = []
 
@@ -233,7 +233,7 @@ class Journal:
         }
 
     @classmethod
-    def from_dict(cls, donnees: dict) -> Journal:
+    def depuis_dictionnaire(cls, donnees: dict) -> Journal:
         """Reconstruit un Journal a partir d'un dictionnaire."""
         journal = cls(nom=donnees.get("nom", "Mon Bullet Journal"))
 
@@ -294,11 +294,15 @@ class Journal:
         """Ecrit le journal dans un fichier JSON."""
         fichier = Path(chemin)
         fichier.parent.mkdir(parents=True, exist_ok=True)
-        texte_json = json.dumps(self.to_dict(), indent=2, ensure_ascii=False)
+        texte_json = json.dumps(
+            self.vers_dictionnaire(),
+            indent=2,
+            ensure_ascii=False
+        )
         fichier.write_text(texte_json, encoding="utf-8")
 
     @classmethod
     def charger(cls, chemin: str | Path) -> Journal:
         """Lit un fichier JSON et renvoie un objet Journal."""
         texte_json = Path(chemin).read_text(encoding="utf-8")
-        return cls.from_dict(json.loads(texte_json))
+        return cls.depuis_dictionnaire(json.loads(texte_json))

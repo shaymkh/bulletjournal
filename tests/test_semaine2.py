@@ -299,8 +299,8 @@ def test_journal_migrer_jour_et_mois():
     nb_jour = journal.migrer_jour(date(2026, 12, 2), date(2026, 12, 4))
     assert nb_jour == 1
     assert t1.etat == EtatTache.MIGREE
-    assert len(journal.daily_log(date(2026, 12, 4))) == 1
+    assert len(journal.entrees_quotidiennes(date(2026, 12, 4))) == 1
 
     nb_mois = journal.migrer_mois(2026, 12)
     assert nb_mois == 1
-    assert len(journal.daily_log(date(2027, 1, 1))) == 1
+    assert len(journal.entrees_quotidiennes(date(2027, 1, 1))) == 1
