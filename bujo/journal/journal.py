@@ -109,9 +109,13 @@ class Journal:
     def terminer_tache(self, identifiant: UUID | str) -> None:
         """Trouve la tache par ID et la marque comme terminee."""
         entree = self.trouver(identifiant)
-        if isinstance(entree, Tache):
-            entree.terminer()
-            logger.info("Tache %s marquee comme terminee.", entree.identifiant)
+        if not isinstance(entree, Tache):
+            raise TypeError(
+                f"L'entree {entree.identifiant} n'est pas une tache "
+                f"({type(entree).__name__})."
+            )
+        entree.terminer()
+        logger.info("Tache %s marquee comme terminee.", entree.identifiant)
 
     def taches_en_cours(self) -> list[Tache]:
         """Retourne toutes les taches a faire de tous les logs."""

@@ -126,3 +126,23 @@ def test_signifiant_conserve_apres_sauvegarde(tmp_path):
         Signifiant.PRIORITE
     )
     assert recharge.obtenir(simple.identifiant).signifiant is None
+
+
+def test_terminer_tache_sur_une_note_leve_erreur():
+    """Terminer une note doit lever une erreur."""
+    journal = Journal()
+    note = Note(nom="Idee")
+    journal.ajouter(note)
+    with pytest.raises(TypeError):
+        journal.terminer_tache(note.identifiant)
+
+
+def test_terminer_tache_sur_un_evenement_leve_erreur():
+    """Terminer un evenement doit lever une erreur."""
+    journal = Journal()
+    evenement = Evenement(
+        nom="Rendez-vous", date_evenement=date(2026, 12, 10)
+    )
+    journal.ajouter(evenement)
+    with pytest.raises(TypeError):
+        journal.terminer_tache(evenement.identifiant)
