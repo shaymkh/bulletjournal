@@ -39,27 +39,18 @@ class Tache(Entree):
         """Retourne l'etat actuel de la tache."""
         return self._etat
 
-    def _verifier_transition_autorisee(
-        self, cible: EtatTache | None = None
-    ) -> None:
-        """Verifie que le changement d'etat est autorise."""
-        if self._etat in (EtatTache.TERMINEE, EtatTache.ABANDONNEE):
+    def _verifier_transition_autorisee(self) -> None:
+        """Refuse tout changement d'etat si la tache n'est pas a faire."""
+        if self._etat != EtatTache.A_FAIRE:
             raise EtatInvalide(
-                f"Impossible de modifier une tache {self._etat.value}."
-            )
-        if self._etat == EtatTache.MIGREE and cible == EtatTache.TERMINEE:
-            raise EtatInvalide(
-                "Impossible de terminer une tache directement apres migration."
+                "Seule une tache a faire peut changer d'etat "
+                f"(etat actuel : {self._etat.value})."
             )
 
     def _preparer_report(
         self, nouvelle_date: date, etat_cible: EtatTache
     ) -> Tache:
-        """Valide l'etat et la date puis cree la nouvelle tache reportee."""
-        if self._etat != EtatTache.A_FAIRE:
-            raise EtatInvalide(
-                "Seule une tache a faire peut etre migree ou planifiee."
-            )
+        self._verifier_transition_autorisee()
         if (
             not isinstance(nouvelle_date, date)
             or isinstance(nouvelle_date, bool)
@@ -79,12 +70,12 @@ class Tache(Entree):
 
     def terminer(self) -> None:
         """Marque la tache comme terminee."""
-        self._verifier_transition_autorisee(EtatTache.TERMINEE)
+        self._verifier_transition_autorisee()
         self._etat = EtatTache.TERMINEE
 
     def abandonner(self) -> None:
         """Marque la tache comme abandonnee."""
-        self._verifier_transition_autorisee(EtatTache.ABANDONNEE)
+        self._verifier_transition_autorisee()
         self._etat = EtatTache.ABANDONNEE
 
     def migrer(self, nouveau_jour: date) -> Tache:
