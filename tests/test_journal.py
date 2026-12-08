@@ -9,6 +9,7 @@ from bujo.journal import Journal
 from bujo.modeles.evenement import Evenement
 from bujo.modeles.note import Note
 from bujo.modeles.tache import EtatTache, Tache
+from bujo.modeles.signifiant import Signifiant
 
 
 def test_ajout_lecture_suppression():
@@ -103,3 +104,25 @@ def test_transitions_tache():
     # On ne peut pas terminer directement après avoir migré selon cette règle
     with pytest.raises(EtatInvalide):
         autre_tache.terminer()
+
+
+def test_signifiant_conserve_apres_sauvegarde(tmp_path):
+    """Le signifiant doit survivre a une sauvegarde et un rechargement."""
+    journal = Journal()
+    tache = Tache(
+        "Rendre le projet",
+        date_log=date(2026, 12, 10),
+        signifiant=Signifiant.PRIORITE,
+    )
+    simple = Tache("Sans signifiant", date_log=date(2026, 12, 10))
+    journal.ajouter(tache)
+    journal.ajouter(simple)
+
+    fichier = tmp_path / "journal.json"
+    journal.sauvegarder(fichier)
+    recharge = Journal.charger(fichier)
+
+    assert recharge.obtenir(tache.identifiant).signifiant == (
+        Signifiant.PRIORITE
+    )
+    assert recharge.obtenir(simple.identifiant).signifiant is None
