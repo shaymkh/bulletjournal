@@ -49,14 +49,22 @@
 
 ## 4. Transitions et report d'une tache
 
-* `terminer()` : passe `A_FAIRE` vers `TERMINEE` (interdit si `TERMINEE`,
-  `ABANDONNEE` ou `MIGREE` selon la regle metier en place).
-* `abandonner()` : passe une tache non terminee vers `ABANDONNEE` (interdit
-  si deja `TERMINEE` ou `ABANDONNEE`).
-* `migrer(nouveau_jour)` : exige l'etat `A_FAIRE` et une date strictement
-  posterieure a `date_log` (sinon `EtatInvalide` ou `DateInvalide`), marque
-  la tache courante `MIGREE` et renvoie une nouvelle `Tache` `A_FAIRE` sur
-  `nouveau_jour`.
+## 4. Transitions et report d'une tache
+
+Regle unique : **seule une tache `A_FAIRE` peut changer d'etat**. Les etats
+`TERMINEE`, `ABANDONNEE`, `MIGREE` et `PLANIFIEE` sont finaux.
+
+| Etat actuel | `terminer()` | `abandonner()` | `migrer()` | `planifier()` |
+| --- | --- | --- | --- | --- |
+| `A_FAIRE` | `TERMINEE` | `ABANDONNEE` | `MIGREE` | `PLANIFIEE` |
+| `TERMINEE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
+| `ABANDONNEE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
+| `MIGREE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
+| `PLANIFIEE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
+
+* `migrer(nouveau_jour)` : exige une date strictement posterieure a `date_log`
+  (sinon `DateInvalide`), marque la tache courante `MIGREE` et renvoie une
+  nouvelle `Tache` `A_FAIRE` sur `nouveau_jour`.
 * `planifier(jour_futur)` : meme validation et meme creation d'une nouvelle
   `Tache` `A_FAIRE` sur `jour_futur`, en marquant la tache courante
   `PLANIFIEE`.
