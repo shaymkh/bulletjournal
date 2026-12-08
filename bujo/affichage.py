@@ -25,8 +25,8 @@ def formater_log_mensuel(log: LogMensuel) -> str:
         evenements,
         key=lambda evt: (
             evt.date_evenement,
-            evt.heure_evenement is None,
-            evt.heure_evenement,
+            evt.heure is None,
+            evt.heure,
         ),
     )
 

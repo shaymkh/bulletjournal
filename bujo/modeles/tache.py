@@ -50,10 +50,10 @@ class Tache(Entree):
     def _preparer_report(
         self, nouvelle_date: date, etat_cible: EtatTache
     ) -> Tache:
+        """Valide l'etat et la date puis cree la nouvelle tache reportee."""
         self._verifier_transition_autorisee()
         if (
             not isinstance(nouvelle_date, date)
-            or isinstance(nouvelle_date, bool)
             or nouvelle_date <= self.date_log
         ):
             raise DateInvalide(

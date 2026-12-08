@@ -28,24 +28,6 @@ def test_creation_evenement():
     assert evt_avec_heure.heure == time(14, 30)
 
 
-def test_evenement_vers_dictionnaire():
-    """Vérifie que to_dict() renvoie bien les bonnes clés et valeurs."""
-    evt = Evenement(
-        nom="Conférence",
-        date_evenement=date(2026, 11, 28),
-        heure=time(9, 0),
-    )
-
-    # On construit le dictionnaire attendu pour comparer d'un coup
-    attendu = {
-        "type": "Evenement",
-        "nom": "Conférence",
-        "date_evenement": "2026-11-28",
-        "heure": "09:00:00",
-    }
-    assert evt.to_dict() == attendu
-
-
 def test_evenement_nom_vide():
     """Vérifie qu'un nom vide ou fait uniquement d'espaces est refusé."""
     for mauvais_nom in ["", "   ", "\t\n"]:

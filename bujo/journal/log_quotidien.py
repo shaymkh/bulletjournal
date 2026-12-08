@@ -38,7 +38,7 @@ class LogQuotidien(Log):
 
     def __init__(self, jour: date) -> None:
         """Initialise un log quotidien pour la date donnee."""
-        if not isinstance(jour, date) or isinstance(jour, bool):
+        if not isinstance(jour, date):
             raise DateInvalide("La date du log quotidien est invalide.")
         super().__init__()
         self._jour = jour
