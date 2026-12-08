@@ -49,9 +49,9 @@ def test_vues_et_filtres():
     journal.ajouter(e1)
 
     # Deux entrées le 26 novembre 2026, et une seule note au total
-    assert len(journal.daily_log(date(2026, 11, 26))) == 2
-    assert len(journal.monthly_log(2026, 11)) == 2
-    assert len(journal.future_log(depuis=date(2026, 11, 26))) == 1
+    assert len(journal.entrees_quotidiennes(date(2026, 11, 26))) == 2
+    assert len(journal.entrees_mensuelles(2026, 11)) == 2
+    assert len(journal.log_futur(depuis=date(2026, 11, 26))) == 1
     assert len(journal.lister(type_entree=Note)) == 1
 
 
