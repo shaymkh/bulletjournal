@@ -46,8 +46,6 @@ class Entree(ABC):
 
     @nom.setter
     def nom(self, valeur: str) -> None:
-        """Valide et enregistre un nom non vide."""
-        # On retire les espaces autour pour rejeter les chaines vides.
         if not valeur or not valeur.strip():
             # Evite les noms vides ou composes uniquement d'espaces.
             raise NomVide("Le nom d'une entree ne peut pas etre vide.")
