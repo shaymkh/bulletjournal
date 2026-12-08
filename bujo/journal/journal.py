@@ -15,6 +15,7 @@ from bujo.modeles.entree import Entree
 from bujo.modeles.evenement import Evenement
 from bujo.modeles.note import Note
 from bujo.modeles.tache import EtatTache, Tache
+from bujo.modeles.signifiant import Signifiant
 
 logger = logging.getLogger(__name__)
 
@@ -207,6 +208,9 @@ class Journal:
                 "nom": entree.nom,
                 "description": entree.description,
                 "date_log": entree.date_log.isoformat(),
+                "signifiant": (
+                    entree.signifiant.value if entree.signifiant else None
+                ),
             }
 
             if isinstance(entree, Tache):
@@ -234,10 +238,17 @@ class Journal:
             nom = item["nom"]
             description = item.get("description", "")
             date_log = date.fromisoformat(item["date_log"])
+            valeur_signifiant = item.get("signifiant")
+            signifiant = (
+                Signifiant(valeur_signifiant) if valeur_signifiant else None
+            )
 
             if type_nom == "Tache":
                 entree = Tache(
-                    nom=nom, description=description, date_log=date_log
+                    nom=nom,
+                    description=description,
+                    date_log=date_log,
+                    signifiant=signifiant,
                 )
                 if "etat" in item:
                     entree._etat = EtatTache(item["etat"])
@@ -253,10 +264,14 @@ class Journal:
                     description=description,
                     heure=heure_evt,
                     date_log=date_log,
+                    signifiant=signifiant,
                 )
             elif type_nom == "Note":
                 entree = Note(
-                    nom=nom, description=description, date_log=date_log
+                    nom=nom,
+                    description=description,
+                    date_log=date_log,
+                    signifiant=signifiant,
                 )
             else:
                 raise ValueError(f"Type d'entree inconnu : {type_nom}")
