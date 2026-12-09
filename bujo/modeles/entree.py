@@ -47,7 +47,6 @@ class Entree(ABC):
     @nom.setter
     def nom(self, valeur: str) -> None:
         if not valeur or not valeur.strip():
-            # Evite les noms vides ou composes uniquement d'espaces.
             raise NomVide("Le nom d'une entree ne peut pas etre vide.")
         self._nom = valeur
 
@@ -59,7 +58,6 @@ class Entree(ABC):
     @signifiant.setter
     def signifiant(self, valeur: Signifiant | None) -> None:
         """Ajoute, modifie ou retire le signifiant de l'entree."""
-        # Permet de passer a None pour retirer un signifiant existant.
         self._signifiant = valeur
 
     @abstractmethod
