@@ -49,8 +49,6 @@
 
 ## 4. Transitions et report d'une tache
 
-## 4. Transitions et report d'une tache
-
 Regle unique : **seule une tache `A_FAIRE` peut changer d'etat**. Les etats
 `TERMINEE`, `ABANDONNEE`, `MIGREE` et `PLANIFIEE` sont finaux.
 
