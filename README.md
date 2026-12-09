@@ -31,6 +31,16 @@ symboles du *rapid logging*, le formatage texte et la journalisation.
     log_jour = journal.log_quotidien(date(2026, 12, 3))
     print(formater_log_quotidien(log_jour))
 
+    # Migration des taches vers le lendemain
+    journal.migrer_jour(
+        date(2026, 12, 3),
+        date(2026, 12, 4)
+    )
+
+    # Affichage du log apres migration
+    log_jour = journal.log_quotidien(date(2026, 12, 4))
+    print(formater_log_quotidien(log_jour))
+
 ## Tests et qualite du code
 
     pytest                  # lance les tests
