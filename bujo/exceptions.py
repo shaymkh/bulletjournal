@@ -27,3 +27,7 @@ class CollectionExistante(ErreurBulletJournal):
 
 class CollectionIntrouvable(ErreurBulletJournal):
     """Aucune collection ne correspond a ce nom."""
+
+
+class FichierInvalide(ErreurBulletJournal):
+    """Le fichier de sauvegarde est invalide ou illisible."""

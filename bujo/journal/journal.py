@@ -9,6 +9,8 @@ from bujo.exceptions import (
     CollectionExistante,
     CollectionIntrouvable,
     EntreeIntrouvable,
+    ErreurBulletJournal,
+    FichierInvalide,
 )
 from bujo.journal.collection import Collection
 from bujo.journal.log_futur import LogFutur
@@ -222,8 +224,13 @@ class Journal:
 
     def sauvegarder(self, chemin: str) -> None:
         """Enregistre le journal dans un fichier JSON."""
+        toutes = dict(self._entrees)
+        for collection in self._collections.values():
+            for entree in collection.entrees:
+                toutes[entree.identifiant] = entree
+
         entrees = []
-        for entree in self._entrees.values():
+        for entree in toutes.values():
             donnees = {
                 "type": type(entree).__name__,
                 "identifiant": str(entree.identifiant),
@@ -244,17 +251,37 @@ class Journal:
                     donnees["heure"] = entree.heure.isoformat()
             entrees.append(donnees)
 
-        contenu = {"nom": self.nom, "entrees": entrees}
+        log_futur = [
+            str(entree.identifiant) for entree in self._log_futur.entrees
+        ]
+        collections = {
+            nom: [str(entree.identifiant) for entree in collection.entrees]
+            for nom, collection in self._collections.items()
+        }
+        contenu = {
+            "nom": self.nom,
+            "entrees": entrees,
+            "log_futur": log_futur,
+            "collections": collections,
+            "entrees_journal": [str(ident) for ident in self._entrees],
+        }
         with open(chemin, "w", encoding="utf-8") as fichier:
             json.dump(contenu, fichier, indent=2, ensure_ascii=False)
 
 
-def charger_journal(chemin: str) -> Journal:
+def _charger_journal(chemin: str) -> Journal:
     """Lit un fichier JSON et renvoie le journal."""
     with open(chemin, encoding="utf-8") as fichier:
         contenu = json.load(fichier)
 
     journal = Journal(contenu["nom"])
+    log_futur = set(contenu.get("log_futur", []))
+    entrees_journal = set(contenu.get(
+        "entrees_journal",
+        [donnees["identifiant"] for donnees in contenu["entrees"]],
+    ))
+    entrees_rechargees = {}
+
     for donnees in contenu["entrees"]:
         nom = donnees["nom"]
         description = donnees["description"]
@@ -273,12 +300,40 @@ def charger_journal(chemin: str) -> Journal:
                 heure = time.fromisoformat(donnees["heure"])
             entree = Evenement(nom, date_evenement, description, date_log,
                                signifiant, heure)
-        else:
+        elif donnees["type"] == "Note":
             entree = Note(nom, description, date_log, signifiant)
+        else:
+            raise ValueError("Type d'entree inconnu.")
 
         # On remet l'identifiant et la date de creation d'origine.
         entree._identifiant = UUID(donnees["identifiant"])
         entree._date_creation = datetime.fromisoformat(
             donnees["date_creation"])
-        journal.ajouter(entree)
+        identifiant = str(entree.identifiant)
+        entrees_rechargees[identifiant] = entree
+        if identifiant in log_futur:
+            journal.log_futur.ajouter(entree)
+            journal._entrees[entree.identifiant] = entree
+            log_futur.remove(identifiant)
+        elif identifiant in entrees_journal:
+            journal.ajouter(entree)
+    if log_futur:
+        raise ValueError("Entree du Future Log introuvable.")
+    if entrees_journal - entrees_rechargees.keys():
+        raise ValueError("Entree du journal introuvable.")
+    for nom, identifiants in contenu.get("collections", {}).items():
+        collection = journal.creer_collection(nom)
+        for identifiant in identifiants:
+            collection.ajouter(entrees_rechargees[identifiant])
     return journal
+
+
+def charger_journal(chemin: str) -> Journal:
+    """Charge un journal et controle la validite du fichier."""
+    try:
+        return _charger_journal(chemin)
+    except (OSError, ValueError, KeyError, TypeError,
+            AttributeError, ErreurBulletJournal) as erreur:
+        raise FichierInvalide(
+            f"Fichier illisible : {erreur}"
+        ) from erreur
