@@ -12,3 +12,6 @@ docs/_build/
 .idea/
 .vscode/
 logs/
+# Documentation Sphinx generee
+docs/sphinx/_build/
+
