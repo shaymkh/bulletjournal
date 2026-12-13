@@ -86,3 +86,13 @@ def test_rechercher_dans_le_future_log():
     nouvelle = journal.planifier_tache(journal.tache.identifiant,
                                        date(2027, 2, 5))
     assert nouvelle in journal.rechercher(debut=date(2027, 1, 1))
+
+
+def test_rechercher_dans_collection():
+    """La recherche porte aussi sur les collections."""
+    journal = Journal()
+    collection = journal.creer_collection("Lectures")
+    note = Note("Lire un livre")
+    collection.ajouter(note)
+
+    assert journal.rechercher(mot_cle="livre") == [note]
