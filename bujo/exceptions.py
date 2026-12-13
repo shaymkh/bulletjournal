@@ -2,20 +2,20 @@
 
 
 class ErreurBulletJournal(Exception):
-    """Classe de base pour les erreurs liees au journal."""
+    """Classe de base pour les erreurs du journal."""
 
 
-class NomVide(ErreurBulletJournal, ValueError):
-    """Levee quand le nom est vide ou ne contient que des espaces."""
+class NomVide(ErreurBulletJournal):
+    """Le nom est vide ou ne contient que des espaces."""
 
 
-class EntreeIntrouvable(ErreurBulletJournal, LookupError):
-    """Levee quand l'identifiant demande n'existe pas."""
+class EntreeIntrouvable(ErreurBulletJournal):
+    """Aucune entree ne correspond a l'identifiant."""
 
 
-class DateInvalide(ErreurBulletJournal, ValueError):
-    """Levee quand une date ou une heure est invalide."""
+class DateInvalide(ErreurBulletJournal):
+    """La date ou l'heure n'est pas valide."""
 
 
-class EtatInvalide(ErreurBulletJournal, ValueError):
-    """Levee quand on tente un changement d'etat non autorise."""
+class EtatInvalide(ErreurBulletJournal):
+    """Le changement d'etat n'est pas autorise."""
