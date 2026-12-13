@@ -160,12 +160,34 @@ class Journal:
                     mois, annee, compteur)
         return compteur
 
-    def lister(self, type_entree: type | None = None) -> list[Entree]:
-        """Renvoie toutes les entrees, ou seulement celles d'un type."""
+    def rechercher(self, type_entree: type | None = None,
+                   signifiant: Signifiant | None = None,
+                   debut: date | None = None, fin: date | None = None,
+                   mot_cle: str | None = None) -> list[Entree]:
+        """Renvoie les entrees qui respectent tous les criteres."""
+        # Les entrees du journal, puis celles des collections.
+        toutes = list(self._entrees.values())
+        for collection in self._collections.values():
+            for entree in collection.entrees:
+                if entree not in toutes:
+                    toutes.append(entree)
+
         resultat = []
-        for entree in self._entrees.values():
-            if type_entree is None or isinstance(entree, type_entree):
-                resultat.append(entree)
+        for entree in toutes:
+            if type_entree is not None:
+                if not isinstance(entree, type_entree):
+                    continue
+            if signifiant is not None and entree.signifiant != signifiant:
+                continue
+            if debut is not None and entree.date_log < debut:
+                continue
+            if fin is not None and entree.date_log > fin:
+                continue
+            if mot_cle is not None:
+                texte = (entree.nom + " " + entree.description).lower()
+                if mot_cle.lower() not in texte:
+                    continue
+            resultat.append(entree)
         return resultat
 
     def entrees_quotidiennes(self, jour: date) -> list[Entree]:
