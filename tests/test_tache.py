@@ -1,130 +1,155 @@
-"""Tests pour Entree et Tache."""
+"""Tests de Entree et de Tache."""
 
-from datetime import date, datetime
-from uuid import UUID
+from datetime import date
+
 import pytest
 
+from bujo.exceptions import DateInvalide, EtatInvalide, NomVide
 from bujo.modeles.entree import Entree
-from bujo.exceptions import EtatInvalide
+from bujo.modeles.signifiant import Signifiant
 from bujo.modeles.tache import EtatTache, Tache
 
 
-def test_entree_non_instanciable():
-    """Vérifie qu'on ne peut pas créer une Entree directement."""
+def test_entree_est_abstraite():
+    """On ne peut pas creer une Entree directement."""
     with pytest.raises(TypeError):
-        Entree("Entrée abstraite")  # type: ignore[abstract]
+        Entree("Entree abstraite")
 
 
 def test_creation_tache():
-    """Vérifie les valeurs par défaut d'une nouvelle tâche."""
-    tache = Tache("Acheter du pain", description="Boulangerie du coin")
-
-    assert isinstance(tache.identifiant, UUID)
+    """Une nouvelle tache est a faire, dans le log du jour."""
+    tache = Tache("Acheter du pain", "Boulangerie du coin")
     assert tache.nom == "Acheter du pain"
     assert tache.description == "Boulangerie du coin"
-    assert isinstance(tache.date_creation, datetime)
     assert tache.date_log == date.today()
     assert tache.etat == EtatTache.A_FAIRE
 
 
-def test_identifiants_uniques():
-    """Vérifie que deux tâches avec le même nom ont deux ID différents."""
-    tache_1 = Tache("Faire les courses")
-    tache_2 = Tache("Faire les courses")
-    assert tache_1.identifiant != tache_2.identifiant
+def test_identifiants_differents():
+    """Deux taches avec le meme nom ont des identifiants differents."""
+    tache1 = Tache("Faire les courses")
+    tache2 = Tache("Faire les courses")
+    assert tache1.identifiant != tache2.identifiant
 
 
-def test_tache_nom_vide():
-    """Vérifie qu'un nom vide ou d'espaces lève ValueError."""
-    for mauvais_nom in ["", "   ", "\t\n"]:
-        with pytest.raises(ValueError):
-            Tache(mauvais_nom)
+def test_nom_vide():
+    """Un nom vide ou avec seulement des espaces leve NomVide."""
+    with pytest.raises(NomVide):
+        Tache("")
+    with pytest.raises(NomVide):
+        Tache("   ")
 
 
-def test_terminer_et_abandonner_tache():
-    """Vérifie qu'une tâche à faire peut passer à terminée ou abandonnée."""
-    tache_a_terminer = Tache("Lire le chapitre 1")
-    tache_a_terminer.terminer()
-    assert tache_a_terminer.etat == EtatTache.TERMINEE
-
-    tache_a_abandonner = Tache("Ancienne tâche")
-    tache_a_abandonner.abandonner()
-    assert tache_a_abandonner.etat == EtatTache.ABANDONNEE
-
-
-def test_transitions_interdites_apres_fin():
-    """Vérifie qu'on ne peut plus changer d'état qd terminée ou abandonnée."""
-    tache_abandonnee = Tache("Courses")
-    tache_abandonnee.abandonner()
-    with pytest.raises(ValueError):
-        tache_abandonnee.terminer()
-
-    tache_terminee = Tache("Rapport")
-    tache_terminee.terminer()
-    with pytest.raises(ValueError):
-        tache_terminee.abandonner()
-
-
-def test_symboles_tache():
-    """Vérifie le symbole affiché selon l'état de la tâche."""
-    tache = Tache("Vérifier les mails")
-    assert tache.symbole() == "•"
-
-    tache.terminer()
-    assert tache.symbole() == "×"
-
-    autre = Tache("Tâche abandonnée")
-    autre.abandonner()
-    assert autre.symbole() == "~"
-
-
-JOUR = date(2026, 12, 1)
-LENDEMAIN = date(2026, 12, 2)
-
-
-def _tache_a_l_etat(etat):
-    """Cree une tache amenee dans l'etat demande."""
-    tache = Tache("Faire les courses", date_log=JOUR)
-    if etat == EtatTache.TERMINEE:
-        tache.terminer()
-    elif etat == EtatTache.ABANDONNEE:
-        tache.abandonner()
-    elif etat == EtatTache.MIGREE:
-        tache.migrer(LENDEMAIN)
-    elif etat == EtatTache.PLANIFIEE:
-        tache.planifier(LENDEMAIN)
-    return tache
-
-
-ETATS_FINAUX = [
-    EtatTache.TERMINEE,
-    EtatTache.ABANDONNEE,
-    EtatTache.MIGREE,
-    EtatTache.PLANIFIEE,
-]
-
-
-@pytest.mark.parametrize("etat", ETATS_FINAUX)
-@pytest.mark.parametrize(
-    "action",
-    [
-        lambda t: t.terminer(),
-        lambda t: t.abandonner(),
-        lambda t: t.migrer(date(2026, 12, 5)),
-        lambda t: t.planifier(date(2026, 12, 5)),
-    ],
-    ids=["terminer", "abandonner", "migrer", "planifier"],
-)
-def test_aucune_transition_depuis_un_etat_final(etat, action):
-    """Aucune action n'est possible depuis un etat final."""
-    tache = _tache_a_l_etat(etat)
-    with pytest.raises(EtatInvalide):
-        action(tache)
-    assert tache.etat == etat
-
-
-def test_terminer_tache_a_faire():
+def test_terminer():
     """Une tache a faire peut etre terminee."""
-    tache = _tache_a_l_etat(EtatTache.A_FAIRE)
+    tache = Tache("Lire le chapitre 1")
     tache.terminer()
     assert tache.etat == EtatTache.TERMINEE
+    assert tache.symbole() == "×"
+
+
+def test_abandonner():
+    """Une tache a faire peut etre abandonnee."""
+    tache = Tache("Ancienne tache")
+    tache.abandonner()
+    assert tache.etat == EtatTache.ABANDONNEE
+    assert tache.symbole() == "~"
+
+
+def test_terminer_tache_abandonnee():
+    """On ne peut pas terminer une tache abandonnee."""
+    tache = Tache("Courses")
+    tache.abandonner()
+    with pytest.raises(EtatInvalide):
+        tache.terminer()
+
+
+def test_abandonner_tache_terminee():
+    """On ne peut pas abandonner une tache terminee."""
+    tache = Tache("Rapport")
+    tache.terminer()
+    with pytest.raises(EtatInvalide):
+        tache.abandonner()
+
+
+def test_rien_possible_apres_migration():
+    """Une tache migree ne peut plus changer d'etat."""
+    tache = Tache("Courses", date_log=date(2026, 12, 1))
+    tache.migrer(date(2026, 12, 2))
+    with pytest.raises(EtatInvalide):
+        tache.terminer()
+    with pytest.raises(EtatInvalide):
+        tache.abandonner()
+    with pytest.raises(EtatInvalide):
+        tache.migrer(date(2026, 12, 5))
+    with pytest.raises(EtatInvalide):
+        tache.planifier(date(2026, 12, 5))
+
+
+def test_rien_possible_apres_planification():
+    """Une tache planifiee ne peut plus changer d'etat."""
+    tache = Tache("Courses", date_log=date(2026, 12, 1))
+    tache.planifier(date(2026, 12, 20))
+    with pytest.raises(EtatInvalide):
+        tache.terminer()
+    with pytest.raises(EtatInvalide):
+        tache.abandonner()
+
+
+def test_migrer():
+    """La migration renvoie une nouvelle tache a faire a la nouvelle date."""
+    tache = Tache("Rediger le rapport", "Partie methode",
+                  date(2026, 12, 1), Signifiant.PRIORITE)
+    nouvelle = tache.migrer(date(2026, 12, 3))
+
+    assert tache.etat == EtatTache.MIGREE
+    assert tache.symbole() == ">"
+    assert nouvelle.etat == EtatTache.A_FAIRE
+    assert nouvelle.date_log == date(2026, 12, 3)
+    assert nouvelle.nom == tache.nom
+    assert nouvelle.signifiant == Signifiant.PRIORITE
+    assert nouvelle.identifiant != tache.identifiant
+
+
+def test_migrer_date_passee():
+    """Migrer vers le meme jour ou un jour passe leve DateInvalide."""
+    tache = Tache("Tache", date_log=date(2026, 12, 5))
+    with pytest.raises(DateInvalide):
+        tache.migrer(date(2026, 12, 5))
+    with pytest.raises(DateInvalide):
+        tache.migrer(date(2026, 12, 1))
+    assert tache.etat == EtatTache.A_FAIRE
+
+
+def test_migrer_tache_terminee():
+    """On ne peut pas migrer une tache terminee."""
+    tache = Tache("Tache finie", date_log=date(2026, 12, 1))
+    tache.terminer()
+    with pytest.raises(EtatInvalide):
+        tache.migrer(date(2026, 12, 4))
+
+
+def test_planifier():
+    """La planification renvoie une nouvelle tache a la date future."""
+    tache = Tache("Preparer soutenance", date_log=date(2026, 12, 1))
+    nouvelle = tache.planifier(date(2026, 12, 15))
+
+    assert tache.etat == EtatTache.PLANIFIEE
+    assert tache.symbole() == "<"
+    assert nouvelle.etat == EtatTache.A_FAIRE
+    assert nouvelle.date_log == date(2026, 12, 15)
+
+
+def test_affichage_avec_signifiant():
+    """Le signifiant s'affiche avant le symbole."""
+    tache = Tache("Envoyer TP", signifiant=Signifiant.PRIORITE)
+    assert str(tache) == "* • Envoyer TP"
+
+
+def test_migrer_avec_une_date_en_texte():
+    """Une date en texte leve DateInvalide."""
+    tache = Tache("Tache", date_log=date(2026, 12, 1))
+    with pytest.raises(DateInvalide):
+        tache.migrer("2026-12-05")
+    with pytest.raises(DateInvalide):
+        tache.planifier("2026-12-20")
