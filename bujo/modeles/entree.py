@@ -11,32 +11,28 @@ from bujo.modeles.signifiant import Signifiant
 class Entree(ABC):
     """Base commune a une tache, un evenement ou une note."""
 
-    def __init__(
-        self,
-        nom: str,
-        description: str = "",
-        date_log: date | None = None,
-        signifiant: Signifiant | None = None,
-    ) -> None:
-        """Initialise une entree avec ID unique et signifiant."""
+    def __init__(self, nom: str, description: str = "",
+                 date_log: date | None = None,
+                 signifiant: Signifiant | None = None) -> None:
+        """Initialise une entree avec un identifiant unique."""
         self._identifiant: UUID = uuid4()
         self.nom = nom
         self.description: str = description
         self._date_creation: datetime = datetime.now()
-        # Par defaut, une entree est rattachee a la date du jour.
-        self.date_log: date = (
-            date_log if date_log is not None else date.today()
-        )
+        # Par defaut, l'entree est dans le log du jour.
+        if date_log is None:
+            date_log = date.today()
+        self.date_log: date = date_log
         self._signifiant: Signifiant | None = signifiant
 
     @property
     def identifiant(self) -> UUID:
-        """Renvoie l'identifiant unique en lecture seule."""
+        """Renvoie l'identifiant unique (lecture seule)."""
         return self._identifiant
 
     @property
     def date_creation(self) -> datetime:
-        """Renvoie la date et l'heure de creation de l'entree."""
+        """Renvoie la date et l'heure de creation."""
         return self._date_creation
 
     @property
@@ -46,27 +42,28 @@ class Entree(ABC):
 
     @nom.setter
     def nom(self, valeur: str) -> None:
-        if not valeur or not valeur.strip():
+        """Change le nom, qui ne doit pas etre vide."""
+        if valeur.strip() == "":
             raise NomVide("Le nom d'une entree ne peut pas etre vide.")
         self._nom = valeur
 
     @property
     def signifiant(self) -> Signifiant | None:
-        """Renvoie le signifiant associe a l'entree, ou None."""
+        """Renvoie le signifiant de l'entree, ou None."""
         return self._signifiant
 
     @signifiant.setter
     def signifiant(self, valeur: Signifiant | None) -> None:
-        """Ajoute, modifie ou retire le signifiant de l'entree."""
+        """Change le signifiant ; None le retire."""
         self._signifiant = valeur
 
     @abstractmethod
     def symbole(self) -> str:
-        """Renvoie le symbole du rapid logging propre a l'entree."""
+        """Renvoie le symbole de l'entree."""
 
     def __str__(self) -> str:
-        """Formate l'entree avec son signifiant eventuel en debut de chaine."""
-        texte = f"{self.symbole()} {self.nom}"
+        """Affiche l'entree avec son signifiant et son symbole."""
+        texte = self.symbole() + " " + self.nom
         if self._signifiant is not None:
-            return f"{self._signifiant.value} {texte}"
+            texte = self._signifiant.value + " " + texte
         return texte
