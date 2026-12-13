@@ -229,3 +229,10 @@ bulletjournal/
 ## Licence
 
 MIT
+
+## Documentation Sphinx
+
+Pour générer la documentation HTML du projet en local :
+
+```bash
+sphinx-build -b html docs/sphinx docs/sphinx/_build
