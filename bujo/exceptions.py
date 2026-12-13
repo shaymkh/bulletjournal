@@ -19,3 +19,11 @@ class DateInvalide(ErreurBulletJournal):
 
 class EtatInvalide(ErreurBulletJournal):
     """Le changement d'etat n'est pas autorise."""
+
+
+class CollectionExistante(ErreurBulletJournal):
+    """Une collection porte deja ce nom."""
+
+
+class CollectionIntrouvable(ErreurBulletJournal):
+    """Aucune collection ne correspond a ce nom."""
