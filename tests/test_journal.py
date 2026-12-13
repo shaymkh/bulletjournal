@@ -40,8 +40,8 @@ def test_entrees_par_jour_mois_et_type():
 
     assert len(journal.entrees_quotidiennes(date(2026, 11, 26))) == 2
     assert len(journal.entrees_mensuelles(2026, 11)) == 2
-    assert len(journal.lister(Note)) == 1
-    assert len(journal.lister()) == 3
+    assert len(journal.rechercher(type_entree=Note)) == 1
+    assert len(journal.rechercher()) == 3
 
 
 def test_taches_en_cours():
