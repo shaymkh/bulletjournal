@@ -12,6 +12,7 @@ from bujo.modeles.tache import Tache
 
 
 def test_fichier_inexistant(tmp_path):
+    """Verifie le chargement d'un fichier inexistant."""
     fichier = tmp_path / "inexistant.json"
 
     with pytest.raises(FichierInvalide):
@@ -19,6 +20,7 @@ def test_fichier_inexistant(tmp_path):
 
 
 def test_json_invalide(tmp_path):
+    """Verifie le chargement d'un JSON invalide."""
     fichier = tmp_path / "journal.json"
     fichier.write_text("JSON invalide", encoding="utf-8")
 
@@ -27,6 +29,7 @@ def test_json_invalide(tmp_path):
 
 
 def test_cle_manquante(tmp_path):
+    """Verifie la detection d'une cle manquante."""
     fichier = tmp_path / "journal.json"
     fichier.write_text("{}", encoding="utf-8")
 
@@ -35,6 +38,7 @@ def test_cle_manquante(tmp_path):
 
 
 def test_type_inconnu(tmp_path):
+    """Verifie la detection d'un type inconnu."""
     journal = Journal()
     journal.ajouter(Note("Rappel"))
     fichier = tmp_path / "journal.json"
@@ -49,6 +53,7 @@ def test_type_inconnu(tmp_path):
 
 
 def test_date_invalide(tmp_path):
+    """Verifie la detection d'une date invalide."""
     journal = Journal()
     journal.ajouter(Note("Rappel"))
     fichier = tmp_path / "journal.json"
@@ -63,6 +68,7 @@ def test_date_invalide(tmp_path):
 
 
 def test_sauvegarde_complete(tmp_path):
+    """Verifie la sauvegarde et le rechargement du journal."""
     journal = Journal()
     tache = Tache("Reviser", date_log=date(2026, 12, 13))
     journal.ajouter(tache)
