@@ -18,7 +18,7 @@ symboles du *rapid logging*, le formatage texte et la journalisation.
 
     from datetime import date
     from bujo.affichage import formater_log_quotidien
-    from bujo.journal import Journal
+    from bujo.journal.journal import Journal
     from bujo.journalisation import configurer_journalisation
     from bujo.modeles.tache import Tache
 
