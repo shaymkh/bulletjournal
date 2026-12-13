@@ -1,68 +1,95 @@
-# Conception du Bullet Journal (Semaine 2)
+# Conception du Bullet Journal
 
 ## 1. Glossaire
 
-* **Entree** : element de base du journal partageant des attributs communs
-  (identifiant unique, nom, description, date de creation et date du log) et
-  definissant un symbole de *rapid logging*.
-* **Tache** : entree representant une action a accomplir qui suit un cycle de
-  vie (`A_FAIRE`, `TERMINEE`, `MIGREE`, `PLANIFIEE` ou `ABANDONNEE`).
-* **Evenement** : entree liee a une date precise, et eventuellement a une
-  heure, correspondant a un rendez-vous ou un fait marquant.
-* **Note** : entree descriptive permettant de conserver une information, une
-  observation ou un rappel sans cycle de tache.
-* **Log** : classe abstraite commune aux vues du journal (`contient_date`,
-  `titre`, `ajouter`, `trouver`, `supprimer`, `taches_en_cours`).
-* **LogQuotidien (Daily Log)** : log associe a un jour precis, avec un titre
-  en francais sans dependance a la locale.
-* **LogMensuel (Monthly Log)** : log associe a une annee et un mois (1 a 12),
-  avec calcul du mois suivant (`mois_suivant()`).
-* **Journal** : classe qui centralise les entrees, les logs quotidiens et les
-  logs mensuels, gere la migration (`migrer_jour`, `migrer_mois`) et la
-  persistance JSON.
-* **Migration et planification** : action de reporter une tache `A_FAIRE` vers
-  une date posterieure (`migrer(nouveau_jour)` -> `MIGREE`,
-  `planifier(jour_futur)` -> `PLANIFIEE`), en renvoyant une nouvelle tache
-  `A_FAIRE` a cette date.
-* **Signifiant** : marqueur visuel ajoute devant un symbole pour mettre en
-  avant une information (par exemple la priorite ou une idee).
+* **Entree** : une ligne du journal. Elle a un identifiant unique, un nom,
+  une description, une date de creation, la date de son log et parfois un
+  signifiant. C'est une tache, un evenement ou une note.
+* **Tache** : une chose a faire. Elle a un etat : `A_FAIRE`, `TERMINEE`,
+  `MIGREE`, `PLANIFIEE` ou `ABANDONNEE`.
+* **Evenement** : quelque chose qui a lieu a une date, avec ou sans heure.
+* **Note** : une information a retenir. Elle n'a pas d'etat.
+* **Signifiant** : une marque devant une entree : `*` pour une priorite,
+  `!` pour une idee.
+* **Log** : une liste d'entrees. C'est la classe de base du Daily Log et du
+  Monthly Log.
+* **Daily Log** (`LogQuotidien`) : les entrees d'un jour.
+* **Monthly Log** (`LogMensuel`) : les entrees d'un mois.
+* **Journal** : il range chaque entree dans le log de son jour et dans le log
+  de son mois.
+* **Migration** : a la fin d'un jour ou d'un mois, on recopie une tache non
+  terminee dans un autre log.
 
-## 2. Architecture des modules
+## 2. Organisation du code
 
 * `bujo/modeles/` : `Entree`, `Tache`, `Evenement`, `Note`, `Signifiant`.
 * `bujo/journal/` : `Log`, `LogQuotidien`, `LogMensuel`, `Journal`.
-* `bujo/affichage.py` : `formater_log_quotidien` et `formater_log_mensuel`
-  (renvoient des chaines formatees sans utiliser `print()`).
-* `bujo/journalisation.py` : `configurer_journalisation` configurant
-  `logs/debug.log` (`DEBUG`) et `logs/erreurs.log` (`ERROR`).
-* `bujo/exceptions.py` : exceptions metier (`DateInvalide`, `EtatInvalide`,
-  `EntreeIntrouvable`, `NomVide`, etc.).
+* `bujo/affichage.py` : transforme un log en texte avec les symboles.
+* `bujo/journalisation.py` : ecrit les messages dans `debug.log` et les
+  erreurs dans `erreurs.log` (dossier `logs` par defaut).
+* `bujo/exceptions.py` : nos exceptions. Elles heritent toutes de
+  `ErreurBulletJournal` :
+  `NomVide`, `DateInvalide`, `EtatInvalide`, `EntreeIntrouvable`.
 
-## 3. Symboles du rapid logging
+## 3. Le Journal
 
-| Symbole | Signification | Symbole | Signification |
-| --- | --- | --- | --- |
-| `•` | Tache a faire | `~` | Tache abandonnee |
-| `×` | Tache terminee | `o` | Evenement |
-| `>` | Tache migree | `-` | Note |
-| `<` | Tache planifiee | `*` / `!` | Signifiants : priorite / idee |
+| Methode | Ce qu'elle fait |
+| --- | --- |
+| `ajouter(entree)` | Ajoute l'entree dans le log de son jour et de son mois |
+| `trouver(identifiant)` | Renvoie l'entree, sinon `EntreeIntrouvable` |
+| `supprimer(identifiant)` | Supprime l'entree, sinon `EntreeIntrouvable` |
+| `terminer_tache(identifiant)` | Termine la tache, `TypeError` si ce n'est pas une tache |
+| `taches_en_cours()` | Les taches encore a faire |
+| `lister(type_entree)` | Toutes les entrees, ou seulement celles d'un type |
+| `entrees_quotidiennes(jour)` | Les entrees d'un jour |
+| `entrees_mensuelles(annee, mois)` | Les entrees d'un mois |
+| `log_futur(depuis)` | Les entrees apres une date |
+| `migrer_jour(depuis, vers)` | Migre les taches a faire d'un jour vers un autre |
+| `migrer_mois(annee, mois)` | Migre les taches a faire au 1er du mois suivant |
+| `sauvegarder(chemin)` | Enregistre le journal en JSON |
 
-## 4. Transitions et report d'une tache
+La fonction `charger_journal(chemin)` relit un fichier JSON et renvoie le
+journal.
 
-Regle unique : **seule une tache `A_FAIRE` peut changer d'etat**. Les etats
-`TERMINEE`, `ABANDONNEE`, `MIGREE` et `PLANIFIEE` sont finaux.
+## 4. Symboles
+
+| Symbole | Signification |
+| --- | --- |
+| `•` | tache a faire |
+| `×` | tache terminee |
+| `>` | tache migree |
+| `<` | tache planifiee |
+| `~` | tache abandonnee |
+| `o` | evenement |
+| `-` | note |
+| `*` / `!` | signifiant : priorite / idee |
+
+Dans un Bullet Journal papier, on barre le nom d'une tache abandonnee. Dans
+un terminal, on ne peut pas barrer du texte simplement : on a donc choisi le
+symbole `~`.
+
+## 5. Etats d'une tache
+
+Une tache peut changer d'etat **seulement si elle est a faire**. Sinon, on
+leve `EtatInvalide`.
 
 | Etat actuel | `terminer()` | `abandonner()` | `migrer()` | `planifier()` |
 | --- | --- | --- | --- | --- |
 | `A_FAIRE` | `TERMINEE` | `ABANDONNEE` | `MIGREE` | `PLANIFIEE` |
-| `TERMINEE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
-| `ABANDONNEE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
-| `MIGREE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
-| `PLANIFIEE` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` | `EtatInvalide` |
+| `TERMINEE` | erreur | erreur | erreur | erreur |
+| `ABANDONNEE` | erreur | erreur | erreur | erreur |
+| `MIGREE` | erreur | erreur | erreur | erreur |
+| `PLANIFIEE` | erreur | erreur | erreur | erreur |
 
-* `migrer(nouveau_jour)` : exige une date strictement posterieure a `date_log`
-  (sinon `DateInvalide`), marque la tache courante `MIGREE` et renvoie une
-  nouvelle `Tache` `A_FAIRE` sur `nouveau_jour`.
-* `planifier(jour_futur)` : meme validation et meme creation d'une nouvelle
-  `Tache` `A_FAIRE` sur `jour_futur`, en marquant la tache courante
-  `PLANIFIEE`.
+Quand on migre ou planifie une tache, on ne la deplace pas : elle garde
+l'etat `MIGREE` ou `PLANIFIEE`, et on cree une **nouvelle tache** a faire a
+la nouvelle date, avec un nouvel identifiant. La nouvelle date doit etre
+apres la date du log, sinon on leve `DateInvalide`.
+
+## 6. Nos choix
+
+* On identifie une entree par un `uuid`, car deux taches peuvent avoir le
+  meme nom.
+* Le nom d'une entree ne peut pas etre vide (`NomVide`).
+* Les fonctions d'affichage renvoient du texte, elles n'utilisent pas
+  `print()`.
