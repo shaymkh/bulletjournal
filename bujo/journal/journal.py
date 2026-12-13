@@ -1,4 +1,3 @@
-
 """Le journal : il rassemble les logs et le Future Log."""
 
 import json
@@ -6,7 +5,12 @@ import logging
 from datetime import date, datetime, time
 from uuid import UUID
 
-from bujo.exceptions import EntreeIntrouvable
+from bujo.exceptions import (
+    CollectionExistante,
+    CollectionIntrouvable,
+    EntreeIntrouvable,
+)
+from bujo.journal.collection import Collection
 from bujo.journal.log_futur import LogFutur
 from bujo.journal.log_mensuel import LogMensuel
 from bujo.journal.log_quotidien import LogQuotidien
@@ -29,6 +33,7 @@ class Journal:
         self._logs_quotidiens: dict[date, LogQuotidien] = {}
         self._logs_mensuels: dict[tuple[int, int], LogMensuel] = {}
         self._log_futur: LogFutur = LogFutur()
+        self._collections: dict[str, Collection] = {}
 
     def __len__(self) -> int:
         """Renvoie le nombre d'entrees du journal."""
@@ -38,6 +43,47 @@ class Journal:
     def log_futur(self) -> LogFutur:
         """Renvoie le Future Log du journal."""
         return self._log_futur
+
+    def creer_collection(self, nom: str) -> Collection:
+        """Cree une collection et leve CollectionExistante si le nom existe."""
+        if nom in self._collections:
+            raise CollectionExistante(
+                f"La collection '{nom}' existe deja."
+            )
+        collection = Collection(nom)
+        self._collections[nom] = collection
+        return collection
+
+    def collection(self, nom: str) -> Collection:
+        """Renvoie la collection demandee ou leve CollectionIntrouvable."""
+        if nom not in self._collections:
+            raise CollectionIntrouvable(
+                f"Aucune collection nommee '{nom}'."
+            )
+        return self._collections[nom]
+
+    def index(self) -> str:
+        """Renvoie la table des matieres du journal."""
+        nb_futur = len(self._log_futur.entrees)
+        lignes = [
+            "Index",
+            f"Future Log {nb_futur} entree(s)",
+            "Logs mensuels :",
+        ]
+        for cle in sorted(self._logs_mensuels.keys()):
+            lignes.append(self._logs_mensuels[cle].titre())
+
+        lignes.append("Logs quotidiens:")
+        for jour in sorted(self._logs_quotidiens.keys()):
+            lignes.append(self._logs_quotidiens[jour].titre())
+
+        lignes.append("Collections:")
+        for nom_col in sorted(
+            self._collections.keys(), key=lambda nom: nom.lower()
+        ):
+            lignes.append(self._collections[nom_col].titre())
+
+        return "\n".join(lignes)
 
     def log_quotidien(self, jour: date) -> LogQuotidien:
         """Renvoie le log de ce jour (il est cree s'il n'existe pas)."""
