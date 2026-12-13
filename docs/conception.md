@@ -2,34 +2,44 @@
 
 ## 1. Glossaire
 
-* **Entree** : une ligne du journal. Elle a un identifiant unique, un nom,
+- **Entree** : une ligne du journal. Elle a un identifiant unique, un nom,
   une description, une date de creation, la date de son log et parfois un
   signifiant. C'est une tache, un evenement ou une note.
-* **Tache** : une chose a faire. Elle a un etat : `A_FAIRE`, `TERMINEE`,
+- **Tache** : une chose a faire. Elle a un etat : `A_FAIRE`, `TERMINEE`,
   `MIGREE`, `PLANIFIEE` ou `ABANDONNEE`.
-* **Evenement** : quelque chose qui a lieu a une date, avec ou sans heure.
-* **Note** : une information a retenir. Elle n'a pas d'etat.
-* **Signifiant** : une marque devant une entree : `*` pour une priorite,
+- **Evenement** : quelque chose qui a lieu a une date, avec ou sans heure.
+- **Note** : une information a retenir. Elle n'a pas d'etat.
+- **Signifiant** : une marque devant une entree : `*` pour une priorite,
   `!` pour une idee.
-* **Log** : une liste d'entrees. C'est la classe de base du Daily Log et du
-  Monthly Log.
-* **Daily Log** (`LogQuotidien`) : les entrees d'un jour.
-* **Monthly Log** (`LogMensuel`) : les entrees d'un mois.
-* **Journal** : il range chaque entree dans le log de son jour et dans le log
+- **Log** : une liste d'entrees. C'est la classe de base du Daily Log, du
+  Monthly Log, du Future Log et des collections.
+- **Daily Log** (`LogQuotidien`) : les entrees d'un jour.
+- **Monthly Log** (`LogMensuel`) : les entrees d'un mois.
+- **Future Log** (`LogFutur`) : les entrees planifiees ou situees apres une
+  date donnee.
+- **Collection** : une page thematique libre (liste de lecture, idees,
+  projets...) qui accepte toutes les dates et peut s'exporter en Markdown.
+- **Journal** : il range chaque entree dans le log de son jour et dans le log
   de son mois.
-* **Migration** : a la fin d'un jour ou d'un mois, on recopie une tache non
+- **Migration** : a la fin d'un jour ou d'un mois, on recopie une tache non
   terminee dans un autre log.
 
 ## 2. Organisation du code
 
-* `bujo/modeles/` : `Entree`, `Tache`, `Evenement`, `Note`, `Signifiant`.
-* `bujo/journal/` : `Log`, `LogQuotidien`, `LogMensuel`, `Journal`.
-* `bujo/affichage.py` : transforme un log en texte avec les symboles.
-* `bujo/journalisation.py` : ecrit les messages dans `debug.log` et les
+- `bujo/modeles/` : `Entree`, `Tache`, `Evenement`, `Note`, `Signifiant`.
+- `bujo/journal/` : `Log`, `LogQuotidien`, `LogMensuel`, `LogFutur`,
+  `Collection`, `Journal`.
+- `bujo/affichage.py` : transforme un log en texte avec les symboles.
+- `bujo/export.py` : exporte un log ou une collection au format Markdown.
+- `bujo/journalisation.py` : ecrit les messages dans `debug.log` et les
   erreurs dans `erreurs.log` (dossier `logs` par defaut).
-* `bujo/exceptions.py` : nos exceptions. Elles heritent toutes de
+- `bujo/exceptions.py` : nos exceptions. Elles heritent toutes de
   `ErreurBulletJournal` :
   `NomVide`, `DateInvalide`, `EtatInvalide`, `EntreeIntrouvable`.
+- `docs/sphinx/` : configuration et sources de la documentation HTML
+  generee avec Sphinx.
+- `exemple.py` : script illustrant un scenario complet d'utilisation du
+  journal, des collections, de l'export Markdown et de la sauvegarde JSON.
 
 ## 3. Le Journal
 
@@ -88,8 +98,10 @@ apres la date du log, sinon on leve `DateInvalide`.
 
 ## 6. Nos choix
 
-* On identifie une entree par un `uuid`, car deux taches peuvent avoir le
+- On identifie une entree par un `uuid`, car deux taches peuvent avoir le
   meme nom.
-* Le nom d'une entree ne peut pas etre vide (`NomVide`).
-* Les fonctions d'affichage renvoient du texte, elles n'utilisent pas
+- Le nom d'une entree ne peut pas etre vide (`NomVide`).
+- Les fonctions d'affichage renvoient du texte, elles n'utilisent pas
   `print()`.
+- L'export Markdown repose sur des fonctions pures (`exporter_log_markdown` et
+  `ecrire_markdown`) afin de separer le formatage de la logique metier.
