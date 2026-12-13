@@ -1,4 +1,5 @@
-"""Le journal : il rassemble les logs quotidiens et mensuels."""
+
+"""Le journal : il rassemble les logs et le Future Log."""
 
 import json
 import logging
@@ -6,6 +7,7 @@ from datetime import date, datetime, time
 from uuid import UUID
 
 from bujo.exceptions import EntreeIntrouvable
+from bujo.journal.log_futur import LogFutur
 from bujo.journal.log_mensuel import LogMensuel
 from bujo.journal.log_quotidien import LogQuotidien
 from bujo.modeles.entree import Entree
@@ -26,10 +28,16 @@ class Journal:
         self._entrees: dict[UUID, Entree] = {}
         self._logs_quotidiens: dict[date, LogQuotidien] = {}
         self._logs_mensuels: dict[tuple[int, int], LogMensuel] = {}
+        self._log_futur: LogFutur = LogFutur()
 
     def __len__(self) -> int:
         """Renvoie le nombre d'entrees du journal."""
         return len(self._entrees)
+
+    @property
+    def log_futur(self) -> LogFutur:
+        """Renvoie le Future Log du journal."""
+        return self._log_futur
 
     def log_quotidien(self, jour: date) -> LogQuotidien:
         """Renvoie le log de ce jour (il est cree s'il n'existe pas)."""
@@ -122,13 +130,27 @@ class Journal:
         """Renvoie les entrees d'un mois."""
         return self.log_mensuel(annee, mois).entrees
 
-    def log_futur(self, depuis: date) -> list[Entree]:
-        """Renvoie les entrees prevues apres une date."""
-        resultat = []
-        for entree in self._entrees.values():
-            if entree.date_log > depuis:
-                resultat.append(entree)
-        return resultat
+    def planifier_tache(self, identifiant: UUID, jour_futur: date) -> Tache:
+        """Planifie une tache : la nouvelle tache va dans le Future Log."""
+        entree = self.trouver(identifiant)
+        if not isinstance(entree, Tache):
+            raise TypeError("Cette entree n'est pas une tache.")
+        nouvelle = entree.planifier(jour_futur)
+        self._log_futur.ajouter(nouvelle)
+        self._entrees[nouvelle.identifiant] = nouvelle
+        logger.info("Tache planifiee : %s le %s.", nouvelle.nom, jour_futur)
+        return nouvelle
+
+    def migrer_futur(self, annee: int, mois: int) -> int:
+        """Fait passer les entrees du Future Log de ce mois dans le journal."""
+        compteur = 0
+        for entree in self._log_futur.entrees_du_mois(annee, mois):
+            self._log_futur.supprimer(entree.identifiant)
+            self.ajouter(entree)
+            compteur += 1
+        logger.info("Migration du Future Log %d/%d : %d tache(s).",
+                    mois, annee, compteur)
+        return compteur
 
     def sauvegarder(self, chemin: str) -> None:
         """Enregistre le journal dans un fichier JSON."""

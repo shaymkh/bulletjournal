@@ -1,3 +1,4 @@
+
 """Tests du Journal et de la sauvegarde JSON."""
 
 from datetime import date, time
@@ -30,7 +31,7 @@ def test_ajouter_trouver_supprimer():
 
 
 def test_entrees_par_jour_mois_et_type():
-    """On retrouve les entrees par jour, par mois, par date et par type."""
+    """On retrouve les entrees par jour, par mois et par type."""
     journal = Journal()
     journal.ajouter(Tache("Tache 1", date_log=date(2026, 11, 26)))
     journal.ajouter(Note("Note 1", date_log=date(2026, 11, 26)))
@@ -39,7 +40,6 @@ def test_entrees_par_jour_mois_et_type():
 
     assert len(journal.entrees_quotidiennes(date(2026, 11, 26))) == 2
     assert len(journal.entrees_mensuelles(2026, 11)) == 2
-    assert len(journal.log_futur(date(2026, 11, 26))) == 1
     assert len(journal.lister(Note)) == 1
     assert len(journal.lister()) == 3
 
