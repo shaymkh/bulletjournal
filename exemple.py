@@ -1,8 +1,8 @@
 """Script d'exemple illustrant les fonctionnalites du Bullet Journal."""
 
 from datetime import date, time
-import tempfile
 from pathlib import Path
+from uuid import uuid4
 
 from bujo.affichage import formater_log_mensuel, formater_log_quotidien
 from bujo.export import ecrire_markdown, exporter_log_markdown
@@ -10,6 +10,7 @@ from bujo.journal.collection import Collection
 from bujo.journal.journal import Journal, charger_journal
 from bujo.journal.log_mensuel import LogMensuel
 from bujo.journal.log_quotidien import LogQuotidien
+from bujo.journalisation import configurer_journalisation
 from bujo.modeles.evenement import Evenement
 from bujo.modeles.note import Note
 from bujo.modeles.signifiant import Signifiant
@@ -18,6 +19,10 @@ from bujo.modeles.tache import Tache
 
 def main() -> None:
     """Execute un scenario complet d'utilisation du journal."""
+    dossier_exemples = Path("exemples")
+    dossier_exemples.mkdir(parents=True, exist_ok=True)
+    configurer_journalisation(str(dossier_exemples / "logs"))
+
     journal = Journal()
     jour = date(2026, 12, 13)
 
@@ -83,24 +88,29 @@ def main() -> None:
     print("=== Export Markdown (collection) ===")
     print(exporter_log_markdown(collection_lectures))
 
-    # 5. Sauvegarde JSON, rechargement et ecriture Markdown dans un dossier tmp
-    with tempfile.TemporaryDirectory() as dossier_tmp:
-        chemin_json = Path(dossier_tmp) / "journal.json"
-        chemin_md = Path(dossier_tmp) / "collection_lectures.md"
+    # 5. Sauvegarde JSON, rechargement et ecriture Markdown dans exemples/
+    chemin_json = dossier_exemples / "journal.json"
+    chemin_md = dossier_exemples / "collection_lectures.md"
 
-        journal.sauvegarder(chemin_json)
-        journal_recharge = charger_journal(chemin_json)
-        ecrire_markdown(collection_lectures, chemin_md)
+    journal.sauvegarder(chemin_json)
+    journal_recharge = charger_journal(chemin_json)
+    ecrire_markdown(collection_lectures, chemin_md)
 
-        nb_mensuelles = len(
-            journal_recharge.entrees_mensuelles(jour.year, jour.month)
-        )
-        nb_en_cours = len(journal_recharge.taches_en_cours())
-        print(
-            f"Journal recharge : {nb_mensuelles} entree(s) ce mois, "
-            f"{nb_en_cours} tache(s) en cours, "
-            f"export ecrit dans {chemin_md.name}."
-        )
+    # 6. Erreur rattrapee pour alimenter exemples/logs/erreurs.log
+    try:
+        journal.trouver(uuid4())
+    except Exception:
+        pass
+
+    nb_mensuelles = len(
+        journal_recharge.entrees_mensuelles(jour.year, jour.month)
+    )
+    nb_en_cours = len(journal_recharge.taches_en_cours())
+    print(
+        f"Journal recharge : {nb_mensuelles} entree(s) ce mois, "
+        f"{nb_en_cours} tache(s) en cours, "
+        f"export ecrit dans {chemin_md.name}."
+    )
 
 
 if __name__ == "__main__":

@@ -1,0 +1,64 @@
+{
+  "nom": "Mon Bullet Journal",
+  "entrees": [
+    {
+      "type": "Tache",
+      "identifiant": "d36e25e7-b898-47d1-8980-ab8d31426c6c",
+      "date_creation": "2026-12-14T20:42:11.305999",
+      "nom": "Finaliser la documentation du projet",
+      "description": "Verifier Sphinx, l'exemple et la conception.",
+      "date_log": "2026-12-13",
+      "signifiant": "*",
+      "etat": "terminee"
+    },
+    {
+      "type": "Tache",
+      "identifiant": "07c253e3-78cd-450c-aab3-8fc05a2990bd",
+      "date_creation": "2026-12-14T20:42:11.305999",
+      "nom": "Relire les notes de cours",
+      "description": "",
+      "date_log": "2026-12-13",
+      "signifiant": "!",
+      "etat": "migree"
+    },
+    {
+      "type": "Evenement",
+      "identifiant": "caede9c6-fac8-4719-a8da-24951e02bced",
+      "date_creation": "2026-12-14T20:42:11.305999",
+      "nom": "Revue d'equipe Bullet Journal",
+      "description": "Point sur les livrables de la semaine 3.",
+      "date_log": "2026-12-13",
+      "signifiant": null,
+      "date_evenement": "2026-12-13",
+      "heure": "14:00:00"
+    },
+    {
+      "type": "Note",
+      "identifiant": "14c02122-5fa1-428d-8875-4f360b8c9c33",
+      "date_creation": "2026-12-14T20:42:11.305999",
+      "nom": "Garder des commits courts et clairs",
+      "description": "",
+      "date_log": "2026-12-13",
+      "signifiant": null
+    },
+    {
+      "type": "Tache",
+      "identifiant": "8c5abb13-5f8f-4261-a810-ecb23f95e2a5",
+      "date_creation": "2026-12-14T20:42:11.308825",
+      "nom": "Relire les notes de cours",
+      "description": "",
+      "date_log": "2026-12-14",
+      "signifiant": "!",
+      "etat": "a_faire"
+    }
+  ],
+  "log_futur": [],
+  "collections": {},
+  "entrees_journal": [
+    "d36e25e7-b898-47d1-8980-ab8d31426c6c",
+    "07c253e3-78cd-450c-aab3-8fc05a2990bd",
+    "caede9c6-fac8-4719-a8da-24951e02bced",
+    "14c02122-5fa1-428d-8875-4f360b8c9c33",
+    "8c5abb13-5f8f-4261-a810-ecb23f95e2a5"
+  ]
+}

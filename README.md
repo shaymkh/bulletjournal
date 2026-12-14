@@ -236,3 +236,14 @@ Pour générer la documentation HTML du projet en local :
 
 ```bash
 sphinx-build -b html docs/sphinx docs/sphinx/_build
+
+## Exemples et fichiers de logs
+
+L'exécution de `python exemple.py` génère les fichiers suivants dans le dossier `exemples/` :
+
+- `exemples/journal.json` : sauvegarde JSON du journal généré par le scénario d'exemple.
+- `exemples/collection_lectures.md` : export Markdown de la collection d'exemple.
+- `exemples/logs/debug.log` : traces détaillées de journalisation.
+- `exemples/logs/erreurs.log` : erreurs interceptées lors de l'exécution (notamment une recherche d'identifiant inexistant).
+
+Contrairement au dossier `logs/` à la racine (ignoré par `.gitignore`), le dossier `exemples/` et son sous-dossier `exemples/logs/` sont versionnés dans le dépôt.

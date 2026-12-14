@@ -69,13 +69,13 @@ class Journal:
         nb_futur = len(self._log_futur.entrees)
         lignes = [
             "Index",
-            f"Future Log {nb_futur} entree(s)",
+            f"Future Log: {nb_futur} entrée(s)",
             "Logs mensuels :",
         ]
         for cle in sorted(self._logs_mensuels.keys()):
             lignes.append(self._logs_mensuels[cle].titre())
 
-        lignes.append("Logs quotidiens:")
+        lignes.append("Logs quotidiens :")
         for jour in sorted(self._logs_quotidiens.keys()):
             lignes.append(self._logs_quotidiens[jour].titre())
 
