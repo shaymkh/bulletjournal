@@ -169,7 +169,7 @@ Le programme d'exemple utilise les fonctionnalites du journal et genere :
 - `exemples/logs/debug.log` : les messages de journalisation.
 - `exemples/logs/erreurs.log` : les messages d'erreur.
 
-Les fichiers de `exemples/` (dont `exemples/logs/`) sont versionnes dans le depot, contrairement au dossier `/logs/` a la racine qui est ignore par `.gitignore`.[cite: 1, 4]
+Les fichiers de `exemples/` (dont `exemples/logs/`) sont versionnes dans le depot, contrairement au dossier `/logs/` a la racine qui est ignore par `.gitignore`.
 
 ## Tests et qualite du code
 
@@ -181,13 +181,13 @@ pytest --cov=bujo --cov-report=term-missing --cov-fail-under=90
 
 La CI GitHub Actions verifie automatiquement les tests, le respect de
 la norme PEP 8, les docstrings et la couverture du code.
-Le seuil de couverture configure dans la CI est de 90 %.[cite: 1]
+Le seuil de couverture configure dans la CI est de 90 %.
 
 ## Documentation
 
 - [Conception du Bullet Journal](docs/conception.md)
 
-La documentation HTML est generee avec Sphinx a partir des docstrings.[cite: 1]
+La documentation HTML est generee avec Sphinx a partir des docstrings.
 
 ```bash
 sphinx-build -b html docs/sphinx docs/sphinx/_build
