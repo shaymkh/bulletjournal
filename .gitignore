@@ -11,7 +11,7 @@ dist/
 docs/_build/
 .idea/
 .vscode/
-logs/
+/logs/
 # Documentation Sphinx generee
 docs/sphinx/_build/
 
