@@ -13,7 +13,7 @@ l'export Markdown et la journalisation.
 ## Installation
 
 ```bash
-git clone https://github.com/shaymkh/bulletjournal.git
+git clone [https://github.com/shaymkh/bulletjournal.git](https://github.com/shaymkh/bulletjournal.git)
 cd bulletjournal
 conda create -n bujo python=3.12
 conda activate bujo
@@ -165,9 +165,11 @@ python exemple.py
 Le programme d'exemple utilise les fonctionnalites du journal et genere :
 
 - `exemples/journal.json` : la sauvegarde du journal.
-- `exemples/decembre_2026.md` : l'export Markdown.
+- `exemples/collection_lectures.md` : l'export Markdown de la collection d'exemple.
 - `exemples/logs/debug.log` : les messages de journalisation.
 - `exemples/logs/erreurs.log` : les messages d'erreur.
+
+Les fichiers de `exemples/` (dont `exemples/logs/`) sont versionnes dans le depot, contrairement au dossier `/logs/` a la racine qui est ignore par `.gitignore`.[cite: 1, 4]
 
 ## Tests et qualite du code
 
@@ -179,13 +181,13 @@ pytest --cov=bujo --cov-report=term-missing --cov-fail-under=90
 
 La CI GitHub Actions verifie automatiquement les tests, le respect de
 la norme PEP 8, les docstrings et la couverture du code.
-Le seuil de couverture configure dans la CI est de 90 %.
+Le seuil de couverture configure dans la CI est de 90 %.[cite: 1]
 
 ## Documentation
 
 - [Conception du Bullet Journal](docs/conception.md)
 
-La documentation HTML est generee avec Sphinx a partir des docstrings.
+La documentation HTML est generee avec Sphinx a partir des docstrings.[cite: 1]
 
 ```bash
 sphinx-build -b html docs/sphinx docs/sphinx/_build
@@ -211,7 +213,7 @@ bulletjournal/
 ├── exemples/
 │   ├── logs/
 │   ├── journal.json
-│   └── decembre_2026.md
+│   └── collection_lectures.md
 ├── .github/workflows/ci.yml
 ├── exemple.py
 ├── requirements.txt
@@ -229,21 +231,3 @@ bulletjournal/
 ## Licence
 
 MIT
-
-## Documentation Sphinx
-
-Pour générer la documentation HTML du projet en local :
-
-```bash
-sphinx-build -b html docs/sphinx docs/sphinx/_build
-
-## Exemples et fichiers de logs
-
-L'exécution de `python exemple.py` génère les fichiers suivants dans le dossier `exemples/` :
-
-- `exemples/journal.json` : sauvegarde JSON du journal généré par le scénario d'exemple.
-- `exemples/collection_lectures.md` : export Markdown de la collection d'exemple.
-- `exemples/logs/debug.log` : traces détaillées de journalisation.
-- `exemples/logs/erreurs.log` : erreurs interceptées lors de l'exécution (notamment une recherche d'identifiant inexistant).
-
-Contrairement au dossier `logs/` à la racine (ignoré par `.gitignore`), le dossier `exemples/` et son sous-dossier `exemples/logs/` sont versionnés dans le dépôt.

@@ -3,8 +3,8 @@
   "entrees": [
     {
       "type": "Tache",
-      "identifiant": "d36e25e7-b898-47d1-8980-ab8d31426c6c",
-      "date_creation": "2026-12-14T20:42:11.305999",
+      "identifiant": "dad705dd-1999-4dff-b003-01730ca77609",
+      "date_creation": "2026-12-14T21:43:57.609847",
       "nom": "Finaliser la documentation du projet",
       "description": "Verifier Sphinx, l'exemple et la conception.",
       "date_log": "2026-12-13",
@@ -13,8 +13,8 @@
     },
     {
       "type": "Tache",
-      "identifiant": "07c253e3-78cd-450c-aab3-8fc05a2990bd",
-      "date_creation": "2026-12-14T20:42:11.305999",
+      "identifiant": "69338423-b3b8-4a30-b3f3-058b60c8c748",
+      "date_creation": "2026-12-14T21:43:57.609847",
       "nom": "Relire les notes de cours",
       "description": "",
       "date_log": "2026-12-13",
@@ -23,8 +23,8 @@
     },
     {
       "type": "Evenement",
-      "identifiant": "caede9c6-fac8-4719-a8da-24951e02bced",
-      "date_creation": "2026-12-14T20:42:11.305999",
+      "identifiant": "e269a5bd-7368-475c-9034-ef307fe9ea50",
+      "date_creation": "2026-12-14T21:43:57.609847",
       "nom": "Revue d'equipe Bullet Journal",
       "description": "Point sur les livrables de la semaine 3.",
       "date_log": "2026-12-13",
@@ -34,8 +34,8 @@
     },
     {
       "type": "Note",
-      "identifiant": "14c02122-5fa1-428d-8875-4f360b8c9c33",
-      "date_creation": "2026-12-14T20:42:11.305999",
+      "identifiant": "59ac039e-8486-43c1-8be4-9fe1870bea54",
+      "date_creation": "2026-12-14T21:43:57.609847",
       "nom": "Garder des commits courts et clairs",
       "description": "",
       "date_log": "2026-12-13",
@@ -43,8 +43,8 @@
     },
     {
       "type": "Tache",
-      "identifiant": "8c5abb13-5f8f-4261-a810-ecb23f95e2a5",
-      "date_creation": "2026-12-14T20:42:11.308825",
+      "identifiant": "e5178098-3078-41aa-8289-c06c4f2369ab",
+      "date_creation": "2026-12-14T21:43:57.609847",
       "nom": "Relire les notes de cours",
       "description": "",
       "date_log": "2026-12-14",
@@ -55,10 +55,10 @@
   "log_futur": [],
   "collections": {},
   "entrees_journal": [
-    "d36e25e7-b898-47d1-8980-ab8d31426c6c",
-    "07c253e3-78cd-450c-aab3-8fc05a2990bd",
-    "caede9c6-fac8-4719-a8da-24951e02bced",
-    "14c02122-5fa1-428d-8875-4f360b8c9c33",
-    "8c5abb13-5f8f-4261-a810-ecb23f95e2a5"
+    "dad705dd-1999-4dff-b003-01730ca77609",
+    "69338423-b3b8-4a30-b3f3-058b60c8c748",
+    "e269a5bd-7368-475c-9034-ef307fe9ea50",
+    "59ac039e-8486-43c1-8be4-9fe1870bea54",
+    "e5178098-3078-41aa-8289-c06c4f2369ab"
   ]
 }

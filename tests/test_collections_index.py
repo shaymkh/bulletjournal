@@ -83,7 +83,7 @@ def test_journal_index_ordre_chronologique_et_alphabetique() -> None:
     lignes = texte_index.splitlines()
 
     assert lignes[0] == "Index"
-    assert lignes[1] == "Future Log: 0 entrée(s)"
+    assert lignes[1] == "Future Log : 0 entrée(s)"
     assert lignes[2] == "Logs mensuels :"
     assert lignes.index("novembre 2026") < lignes.index("decembre 2026")
     assert lignes.index("jeudi 26 novembre 2026") < lignes.index(
